@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>to-do list</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "roboto", sans-serif;
+        }
+
+        #screen {
+            padding: 50px;
+        }
+
+        #welcome {
+            font-size: 32px;
+            text-align: center;
+        }
+        #list{
+            display: none;
+        }
+        #filters{
+            margin: 30px 0;
+            display: grid;
+            gap: 30px;
+            grid-template-columns:1fr 1fr 1fr 1fr;
+        }
+        #filters button{
+            border: none;
+            border-radius: 8px;
+            background-color: rgb(24, 23, 23);
+            padding: 15px 20px;
+            color: whitesmoke;
+        }
+        #add {
+            background-color: yellow;
+            color: black;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 20px;
+            border: none;
+            position: absolute;
+            top: 80%;
+            right: 10%;
+            box-shadow: 0 0 5px yellow;
+            animation: ringEffect 5s ease 0.2s infinite;
+        }
+
+        @keyframes ringEffect {
+            0% {
+                box-shadow: 0 0 5px yellow;
+            }
+
+            25% {
+                box-shadow: 0 0 5px yellow,
+                    0 0 18px rgb(119, 119, 1);
+
+            }
+
+            50% {
+                box-shadow: 0 0 5px yellow,
+                    0 0 50px rgb(160, 160, 2);
+
+            }
+
+            75% {
+                box-shadow: 0 0 5px yellow,
+                    0 0 50px rgba(160, 160, 2, 1),
+                    0 0 70px rgba(255, 255, 0, 0.603);
+
+            }
+
+            100% {
+                box-shadow: 0 0 0px yellow;
+
+            }
+        }
+
+        #task {
+            border: none;
+            background-color: rgba(128, 128, 128, 0.522);
+            font-size: 14px;
+            padding: 30px;
+            width: 100%;
+            height: 40px;
+            border-radius: 5px;
+            display: none;
+            margin: 20px 0;
+        }
+
+        #task::placeholder {
+            color: black;
+        }
+
+        #task:focus {
+            border: none;
+        }
+
+        .work {
+            border: 1px solid black;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin: 5px auto;
+            border-radius: 8px ;
+        }
+
+        .listBox {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        #delete,
+        #edit,#important {
+            border: none;
+            background-color: whitesmoke;
+            color: black;
+            padding: 10px 0;
+            border-radius: 4px;
+            width: 30px;
+            text-align: center;
+        }
+
+        @keyframes fadeOut {
+    to {
+        display: none;
+    }
+}
+.fade-out{
+    animation: fadeOut 0.5s forwards;
+
+}
+    </style>
+</head>
+
+<body>
+    <div id="screen">
+        <div id="welcome">Hi User! <br> make here a list of your tasks.</div>
+        <div id="list-frame">
+            <input type="text" name="task" id="task" placeholder="Add a task" onkeydown="listitem(event)">
+            <button id="add" onclick="additem()">+</button>
+        </div>
+        <div id="list">
+            <div id="filters">
+            <button id="All">All</button>
+            <button id="Completed">Completed</button>
+            <button id="Important">Important</button>
+            <button id="Pending">Pending</button>
+        </div>
+        </div>
+    </div>
+    <script>
+        let addbtn = document.getElementById("add");
+        let welcome = document.getElementById("welcome");
+        let task = document.getElementById("task");
+        let list = document.getElementById("list");
+
+        function additem() {
+            welcome.style.display = "none";
+            task.style.display = "block";
+            list.style.display="block";
+            addbtn.style.display="none";
+        }
+        function listitem(event) {
+                if (event.key === "Enter" && task.value.trim() !== "") {
+        addTaskToList(task.value.trim(), false, false);
+        task.value = "";
+        updateStorage();
+    }
+
+};
+
+
+    //creating elements through dom manipulation
+    function addTaskToList(text, completed, important) {
+       const li = document.createElement("li");
+    li.classList.add("work");
+    if (completed) {
+        li.classList.add("completed");
+    }else {
+        li.classList.add("pending");
+    }
+    if (important){
+         li.classList.add("important");
+    }
+
+
+    const checkbox = document.createElement("input");
+checkbox.type = "checkbox";
+checkbox.checked = completed;
+             checkbox.addEventListener("change", () => {
+    if (checkbox.checked) {
+        taskContent.style.textDecoration = "line-through";
+        taskContent.style.opacity = "0.6";
+        li.classList.add("completed");
+        li.classList.remove("pending");
+        let completed=true;
+    } else {
+        taskContent.style.textDecoration = "none";
+        taskContent.style.opacity = "1";
+        li.classList.add("pending");
+        li.classList.remove("completed");
+    }
+    updateStorage();
+});
+
+   
+                const taskContent=document.createElement("p");
+             taskContent.textContent=text;
+
+                const deletebtn = document.createElement("button");
+                deletebtn.id = "delete";
+                deletebtn.innerHTML = `<i class="fa-solid fa-trash"></i>`;
+                    deletebtn.onclick = function () {
+                    li.remove();
+                    updateStorage();
+                }
+
+                const editBtn = document.createElement("button");
+                editBtn.id = "edit";
+                editBtn.innerHTML = `<i class="fa-solid fa-pen"></i>`;
+                                editBtn.onclick = () => {
+                    const newTask = prompt("Edit your task:", taskContent.textContent);
+                    if (newTask !== null){
+                        taskContent.textContent = newTask.trim();
+                        updateStorage();
+                    } 
+                };
+
+
+                const impBtn = document.createElement("button");
+                impBtn.id = "important";
+                impBtn.innerHTML = `<i class="fa-solid fa-flag"></i>`;
+                impBtn.onclick = () => {
+                    li.classList.toggle("important");
+                    li.style.border = li.classList.contains("important") ? "2px solid red" : "1px solid black";
+                    impBtn.style.color = li.classList.contains("important") ? "red" : "black";
+                                updateStorage();
+
+                };
+
+
+                  const listBox = document.createElement("div");
+                listBox.classList.add("listBox")
+
+                list.appendChild(li);
+                li.appendChild(checkbox);
+                li.appendChild(taskContent)
+                li.appendChild(listBox);
+                listBox.appendChild(deletebtn);
+                listBox.appendChild(editBtn);
+                listBox.appendChild(impBtn)
+                task.value = "";
+    }
+    
+
+          document.getElementById("All").onclick = () => {
+            document.querySelectorAll(".work").forEach(item => item.style.display = "flex");
+        };
+
+        document.getElementById("Completed").onclick = () => {
+            document.querySelectorAll(".work").forEach(item => {
+                item.style.display = item.classList.contains("completed") ? "flex" : "none";
+            });
+        };
+
+        document.getElementById("Important").onclick = () => {
+            document.querySelectorAll(".work").forEach(item => {
+                item.style.display = item.classList.contains("important") ? "flex" : "none";
+            });
+        };
+
+        document.getElementById("Pending").onclick = () => {
+            document.querySelectorAll(".work").forEach(item => {
+                       item.style.display = item.classList.contains("pending") ? "flex" : "none";
+
+            }); 
+        };
+
+
+        function updateStorage() {
+    let tasks = [];
+    document.querySelectorAll("#list .work").forEach(li => {
+        tasks.push({
+            text: li.querySelector("p").textContent,
+            completed: li.classList.contains("completed"),
+            important: li.classList.contains("important")
+        });
+    });
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+        function loadTasksFromStorage() {
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    tasks.forEach(task => {
+        addTaskToList(task.text, task.completed, task.important);
+    });
+}
+window.onload = loadTasksFromStorage;
+    </script>
+</body>
+
+</html>
