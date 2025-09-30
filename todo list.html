@@ -186,6 +186,10 @@
     function addTaskToList(text, completed, important) {
        const li = document.createElement("li");
     li.classList.add("work");
+    
+     const taskContent=document.createElement("p");
+             taskContent.textContent=text;
+             
     if (completed) {
         li.classList.add("completed");
     }else {
@@ -205,7 +209,6 @@ checkbox.checked = completed;
         taskContent.style.opacity = "0.6";
         li.classList.add("completed");
         li.classList.remove("pending");
-        let completed=true;
     } else {
         taskContent.style.textDecoration = "none";
         taskContent.style.opacity = "1";
@@ -215,9 +218,7 @@ checkbox.checked = completed;
     updateStorage();
 });
 
-   
-                const taskContent=document.createElement("p");
-             taskContent.textContent=text;
+
 
                 const deletebtn = document.createElement("button");
                 deletebtn.id = "delete";
@@ -286,20 +287,35 @@ checkbox.checked = completed;
                        item.style.display = item.classList.contains("pending") ? "flex" : "none";
 
             }); 
+             
+           
         };
 
 
-        function updateStorage() {
+    function updateStorage() {
     let tasks = [];
-    document.querySelectorAll("#list .work").forEach(li => {
+    let completedCount = 0;
+    
+    document.querySelectorAll(".work").forEach(li => {
+        const checkbox = li.querySelector('input[type="checkbox"]');
+        const isCompleted = checkbox.checked;
+        
         tasks.push({
             text: li.querySelector("p").textContent,
-            completed: li.classList.contains("completed"),
+            completed: isCompleted,
             important: li.classList.contains("important")
         });
+        
+        if (isCompleted){
+            completedCount++;
+        } 
     });
+    
     localStorage.setItem("tasks", JSON.stringify(tasks));
+    localStorage.setItem("completedCount", completedCount);
+    // console.log(completedCount); 
 }
+console.log(localStorage.getItem("completedCount"))
 
         function loadTasksFromStorage() {
     let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
@@ -308,6 +324,10 @@ checkbox.checked = completed;
     });
 }
 window.onload = loadTasksFromStorage;
+
+
+
+
     </script>
 </body>
 
